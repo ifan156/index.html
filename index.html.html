@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>CBT-LOMHOTS BI Kelas V</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:0; }
+    .container { max-width: 800px; margin: 30px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+    h1, h2 { text-align:center; }
+    .hidden { display:none; }
+    .question { margin-bottom:20px; }
+    .options label { display:block; margin:5px 0; }
+    button { padding:10px 20px; border:none; background:#007bff; color:#fff; border-radius:5px; cursor:pointer; }
+    button:hover { background:#0056b3; }
+    #timer { font-weight:bold; text-align:right; }
+    .result-box { background:#eef; padding:15px; border-radius:6px; }
+  </style>
+</head>
+<body>
+
+<div class="container" id="loginPage">
+  <h1>CBT Bahasa Indonesia Kelas V</h1>
+  <p>Masukkan nama siswa untuk memulai ujian.</p>
+  <input type="text" id="studentName" placeholder="Nama Siswa" />
+  <br><br>
+  <button onclick="startTest()">Mulai Ujian</button>
+</div>
+
+<div class="container hidden" id="testPage">
+  <div id="timer">Waktu: <span id="time">20:00</span></div>
+  <h2>Gotong Royong di Lingkungan Sekolah</h2>
+  <p>
+    Gotong royong merupakan salah satu nilai penting dalam kehidupan masyarakat Indonesia...
+  </p>
+
+  <form id="quizForm"></form>
+
+  <button onclick="submitTest()">Selesai & Lihat Hasil</button>
+</div>
+
+<div class="container hidden" id="resultPage">
+  <h2>Hasil Ujian</h2>
+  <div class="result-box" id="resultBox"></div>
+</div>
+
+<script>
+// ================= DATA SOAL =================
+const questions = [
+  { q: "Apa tema utama teks bacaan?", options:["Kebersihan","Gotong royong di sekolah","Belajar di rumah","Peraturan"], answer:1, level:"LOTS", score:1 },
+  { q: "Gotong royong membuat pekerjaan menjadi...", options:["Berat","Ringan","Lama","Sulit"], answer:1, level:"LOTS", score:1 },
+  { q: "Sikap yang dilatih melalui gotong royong adalah...", options:["Egois","Malas","Kerja sama","Individual"], answer:2, level:"MOTS", score:2 },
+  { q: "Manfaat gotong royong menurut teks adalah...", options:["Menambah pekerjaan","Mempererat hubungan","Mengurangi belajar","Menyulitkan"], answer:1, level:"MOTS", score:2 },
+  { q: "Kesimpulan teks tersebut adalah...", options:["Tidak penting","Hanya di rumah","Perlu dibiasakan sejak dini","Tugas guru"], answer:2, level:"HOTS", score:3 }
+];
+
+let timeLeft = 20 * 60; // 20 menit
+let timerInterval;
+
+function startTest() {
+  const name = document.getElementById('studentName').value;
+  if(name === "") { alert("Masukkan nama siswa!"); return; }
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('testPage').classList.remove('hidden');
+  loadQuestions();
+  startTimer();
+}
+
+function loadQuestions() {
+  const form = document.getElementById('quizForm');
+  questions.forEach((q, index) => {
+    let html = `<div class='question'>
+      <p><b>${index+1}. ${q.q}</b> <i>(${q.level})</i></p>`;
+    q.options.forEach((opt, i) => {
+      html += `<label><input type='radio' name='q${index}' value='${i}'> ${opt}</label>`;
+    });
+    html += "</div>";
+    form.innerHTML += html;
+  });
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    let min = Math.floor(timeLeft/60);
+    let sec = timeLeft % 60;
+    document.getElementById('time').textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+    if(timeLeft <= 0) submitTest();
+  }, 1000);
+}
+
+function submitTest() {
+  clearInterval(timerInterval);
+  let totalScore = 0, maxScore = 0;
+  let lot=0, mot=0, hot=0;
+
+  questions.forEach((q, i) => {
+    maxScore += q.score;
+    const checked = document.querySelector(`input[name='q${i}']:checked`);
+    if(checked && parseInt(checked.value) === q.answer) {
+      totalScore += q.score;
+      if(q.level==='LOTS') lot += q.score;
+      if(q.level==='MOTS') mot += q.score;
+      if(q.level==='HOTS') hot += q.score;
+    }
+  });
+
+  const finalScore = Math.round((totalScore / maxScore) * 100);
+
+  document.getElementById('testPage').classList.add('hidden');
+  document.getElementById('resultPage').classList.remove('hidden');
+
+  document.getElementById('resultBox').innerHTML = `
+    <p><b>Nilai Akhir:</b> ${finalScore}</p>
+    <p>Skor LOTS: ${lot}</p>
+    <p>Skor MOTS: ${mot}</p>
+    <p>Skor HOTS: ${hot}</p>
+    <p><i>Rekomendasi:</i> ${hot < mot ? 'Perlu meningkatkan kemampuan HOTS.' : 'Kemampuan berpikir tingkat tinggi sudah baik.'}</p>
+  `;
+}
+</script>
+
+</body>
+</html>
